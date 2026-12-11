@@ -60,6 +60,7 @@ app.post("/webhook", (req, res) => {
 
 async function handleMessage(msg) {
   const from = msg.from;
+  console.log("incoming:", from, msg.type);
   if (msg.type !== "text") {
     return sendText(from, "حياك الله! حالياً أقدر أرد على الرسائل النصية بس، اكتب لي سؤالك.");
   }
@@ -104,7 +105,15 @@ async function sendText(to, body) {
     },
     body: JSON.stringify({ messaging_product: "whatsapp", to, text: { body } }),
   });
-  if (!r.ok) console.error("WhatsApp send error:", await r.text());
+  if (!r.ok) {
+    console.error(
+      "WhatsApp send error:", r.status, "to=" + to,
+      "phone_id_end=" + String(PHONE_NUMBER_ID).slice(-4),
+      await r.text()
+    );
+  } else {
+    console.log("sent ok to", to);
+  }
 }
 
 app.listen(PORT, () => console.log("Bot listening on", PORT));
